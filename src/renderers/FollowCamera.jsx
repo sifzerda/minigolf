@@ -46,9 +46,6 @@ function getCourseBounds(course) {
 export default function FollowCamera({ ballRef, course }) {
   const { camera, size } = useThree();
   const paused = useGamePaused();
-  const aimAngle = useGameStore((s) => s.aimAngle);
-  const cameraDistance = useGameStore((s) => s.cameraDistance);
-  const cameraMode = useGameStore((s) => s.cameraMode);
 
   const targetRef = useRef(new Vector3());
   const desiredPositionRef = useRef(new Vector3());
@@ -64,6 +61,7 @@ export default function FollowCamera({ ballRef, course }) {
     const ball = ballRef.current;
     if (!ball) return;
 
+    const { aimAngle, cameraDistance, cameraMode } = useGameStore.getState();
     const desiredPosition = desiredPositionRef.current;
     const desiredTarget = desiredTargetRef.current;
 

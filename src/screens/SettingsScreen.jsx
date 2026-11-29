@@ -1,3 +1,4 @@
+import useGraphicsStore from "../store/useGraphicsStore.js";
 // src/screens/SettingsScreen.jsx
 
 import { Check, ArrowLeft } from "lucide-react";
@@ -7,6 +8,8 @@ export default function SettingsScreen({ onBack }) {
   const clubColor = useSettingsStore((s) => s.clubColor);
   const setClubColor = useSettingsStore((s) => s.setClubColor);
 
+  const quality = useGraphicsStore(s => s.quality);
+  const setQuality = useGraphicsStore(s => s.setQuality);
   return (
     <div className="flex h-full min-h-screen w-full items-center justify-center overflow-y-auto bg-[#101b16] px-4 py-8 text-white">
 
@@ -94,6 +97,19 @@ export default function SettingsScreen({ onBack }) {
             )}
           </div>
 
+        </section>
+
+        <section className="mt-5 rounded-xl border border-white/10 bg-black/20 p-5">
+          <h2 className="text-lg font-bold text-white">Graphics quality</h2>
+          <p className="mt-2 text-sm text-[#c5d6cc]">Changes rendering only, not physics accuracy.</p>
+          <div role="radiogroup" aria-label="Graphics quality" className="mt-4 flex flex-wrap gap-2">
+            {[["low", "Low — 30 FPS"], ["balanced", "Balanced — 45 FPS"], ["high", "High — 60 FPS"]].map(([id, label]) => (
+              <button key={id} type="button" role="radio" aria-checked={quality === id} onClick={() => setQuality(id)}
+                className={`rounded-lg border px-3 py-2 text-sm ${quality === id ? "border-[#a3ff12] bg-[#304c3d]" : "border-white/20"}`}>
+                {label}
+              </button>
+            ))}
+          </div>
         </section>
 
         {/* Footer */}

@@ -1,3 +1,5 @@
+import useGraphicsStore from "../store/useGraphicsStore.js";
+import { getGraphicsPreset } from "../store/graphicsPresets.js";
 // src/renderers/EnvironmentRenderer.jsx
 
 import { memo, useMemo } from "react";
@@ -12,6 +14,7 @@ import Decorations from "./Decorations";
 const GROUND_GEOMETRY = new THREE.PlaneGeometry(150, 150);
 
 function EnvironmentRenderer({ theme = "garden" }) {
+  const graphics = getGraphicsPreset(useGraphicsStore(s => s.quality));
   const environment = useMemo(() => getEnvironment(theme),
     [theme]
   );
@@ -54,6 +57,8 @@ function EnvironmentRenderer({ theme = "garden" }) {
       {/* Batched environmental decorations */}
       <Decorations
         type={environment.decorations}
+        animate={graphics.animateDecorations}
+        shadows={graphics.decorationShadows}
       />
     </>
   );

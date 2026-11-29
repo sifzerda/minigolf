@@ -1,6 +1,6 @@
 // src/renderers/Decorations.jsx:
 
-import { memo, useLayoutEffect, useMemo, useRef } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -95,6 +95,7 @@ for (const [type, color] of Object.entries(COLORS)) {
 
 const TEMP_GROUP = new THREE.Object3D();
 const TEMP_PART = new THREE.Object3D();
+const TEMP_MATRIX = new THREE.Matrix4();
 
 function updateInstance(mesh, index, position, rotation, offset) {
   if (!mesh) return;
@@ -109,22 +110,22 @@ function updateInstance(mesh, index, position, rotation, offset) {
   TEMP_PART.scale.set(1, 1, 1);
   TEMP_PART.updateMatrix();
 
-  const matrix = new THREE.Matrix4().multiplyMatrices(
+  TEMP_MATRIX.multiplyMatrices(
     TEMP_GROUP.matrix,
     TEMP_PART.matrix
   );
 
-  mesh.setMatrixAt(index, matrix);
+  mesh.setMatrixAt(index, TEMP_MATRIX);
 }
 
-function Decorations({ type = "trees" }) {
+function Decorations({ type = "trees", animate = true, shadows = true }) {
   const primaryRef = useRef(null);
   const secondaryRef = useRef(null);
   const paused = useGamePaused();
   const animationTime = useRef(0);
   const config = CONFIG[type] ?? CONFIG.trees;
 
-  const animated = type !== "rocks";
+  const animated = animate && type !== "rocks";
 
   const update = (time) => {
     const primary = primaryRef.current;
@@ -190,8 +191,9 @@ function Decorations({ type = "trees" }) {
   };
 
   useLayoutEffect(() => {
+    animationTime.current = 0;
     update(0);
-  }, [type]);
+  }, [type, animate]);
 
   useFrame((_, delta) => {
     if (paused || !animated) return;
@@ -211,7 +213,7 @@ function Decorations({ type = "trees" }) {
       <instancedMesh
         ref={primaryRef}
         args={[config.primary.geometry, MATERIALS[type], COUNT]}
-        castShadow
+        castShadow={shadows}
         frustumCulled={false}
       />
 
@@ -223,7 +225,7 @@ function Decorations({ type = "trees" }) {
             secondaryMaterial,
             COUNT,
           ]}
-          castShadow
+          castShadow={shadows}
           frustumCulled={false}
         />
       )}

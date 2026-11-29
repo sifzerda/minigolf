@@ -3,6 +3,8 @@ import { BufferGeometry, Float32BufferAttribute, DoubleSide } from "three";
 import { RigidBody, CuboidCollider, TrimeshCollider } from "@react-three/rapier";
 import { buildStaticAssembly } from "../../courses/bricks";
 import { geometryToTrimeshData } from "../../terrain/trimeshUtils.js";
+import InstancedBoxes from "./InstancedBoxes";
+import { createPipeParts } from "./pipeParts.js";
 import BrickAssemblyRenderer from "../BrickAssemblyRenderer";
 
 export function Pipe({ entity }) {
@@ -12,59 +14,15 @@ export function Pipe({ entity }) {
   const thickness = entity.thickness ?? 0.12;
   const segments = Math.max(8, Math.floor(entity.segments ?? 16));
   const color = entity.color ?? "#647d88";
-  const innerRadius = radius;
-  const outerRadius = radius + thickness;
-  const centerRadius = (innerRadius + outerRadius) / 2;
-  const segmentWidth = 2 * centerRadius * Math.tan(Math.PI / segments) + 0.01;
+  const parts = useMemo(() => createPipeParts(radius, thickness, length, segments), [radius, thickness, length, segments]);
 
   return (
-    <RigidBody
-      type="fixed"
-      colliders={false}
-      position={entity.position}
-      rotation={entity.rotation ?? [0, 0, 0]}
-    >
-      {Array.from({ length: segments }, (_, index) => {
-        const angle =
-          (index / segments) * Math.PI * 2;
-
-        const x = Math.cos(angle) * centerRadius;
-        const y = Math.sin(angle) * centerRadius;
-
-        return (
-          <group
-            key={index}
-            position={[x, y, 0]}
-            rotation={[0, 0, angle + Math.PI / 2]}
-          >
-            <CuboidCollider
-              args={[
-                segmentWidth / 2,
-                thickness / 2,
-                length / 2,
-              ]}
-              friction={0.65}
-              restitution={0.1}
-            />
-
-            <mesh castShadow receiveShadow>
-              <boxGeometry
-                args={[
-                  segmentWidth,
-                  thickness,
-                  length,
-                ]}
-              />
-              <meshStandardMaterial
-                color={color}
-                metalness={0.4}
-                roughness={0.5}
-                side={2}
-              />
-            </mesh>
-          </group>
-        );
-      })}
+    <RigidBody type="fixed" colliders={false} position={entity.position} rotation={entity.rotation ?? [0, 0, 0]}>
+      {parts.map(({ position, rotation, size }, index) => (
+        <CuboidCollider key={index} position={position} rotation={rotation}
+          args={size.map(value => value / 2)} friction={0.65} restitution={0.1} />
+      ))}
+      <InstancedBoxes parts={parts} color={color} metalness={0.4} roughness={0.5} side={DoubleSide} />
     </RigidBody>
   );
 }

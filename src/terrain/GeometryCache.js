@@ -6,6 +6,7 @@ const cache = new Map();
 const MAX_BYTES = 32 * 1024 * 1024;
 
 let totalBytes = 0;
+let hits = 0, misses = 0, evictions = 0;
 
 export function geometryKey(kind, ...inputs) {
   return `${kind}:${JSON.stringify(inputs)}`;
@@ -75,11 +76,13 @@ function evictUntilFits(bytes) {
 
     totalBytes -= oldest.bytes;
     cache.delete(oldestKey);
+    if (import.meta.env?.DEV) evictions++;
   }
 }
 
 export function getCachedGeometryData(key) {
   const hit = cache.get(key);
+  if (import.meta.env?.DEV) { if (hit) hits++; else misses++; }
   if (hit) { cache.delete(key); cache.set(key, hit); }
   return hit;
 }
@@ -95,6 +98,7 @@ export function cacheGeometryData(key, data) {
 
 export function cachedGeometry(key, create) {
   const hit = cache.get(key);
+  if (import.meta.env?.DEV) { if (hit) hits++; else misses++; }
 
   if (hit) {
     // Refresh LRU order.
@@ -144,6 +148,7 @@ export function cachedGeometry(key, create) {
 export function clearGeometryCache() {
   cache.clear();
   totalBytes = 0;
+  hits = misses = evictions = 0;
 }
 
 export function getGeometryCacheStats() {
@@ -151,5 +156,6 @@ export function getGeometryCacheStats() {
     entries: cache.size,
     bytes: totalBytes,
     maxBytes: MAX_BYTES,
+    hits, misses, evictions,
   };
 }

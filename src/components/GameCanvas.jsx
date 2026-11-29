@@ -1,17 +1,21 @@
+import useGraphicsStore from "../store/useGraphicsStore.js";
+import { getGraphicsPreset } from "../store/graphicsPresets.js";
 import { memo } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Stats } from "@react-three/drei";
+import PerformanceMonitor from "../dev/PerformanceMonitor.jsx";
 import GolfScene from "./GolfScene";
 import FrameRateLimit from "../renderers/FrameRateLimit";
 import { renderActivity } from "../utils/renderActivity";
 import { GamePauseProvider } from "../context/GamePauseContext";
 
 export default memo(function GameCanvas({ course, courseIndex, sessionId, paused, terrainData }) {
+  const quality = useGraphicsStore(s => s.quality);
+  const graphics = getGraphicsPreset(quality);
   return (
     <Canvas
         frameloop="demand"
-        shadows="soft"
-        dpr={[1, 1.25]}
+        shadows={graphics.shadows}
+        dpr={graphics.dpr}
         gl={{
             antialias: false,
             powerPreference: "high-performance",
@@ -30,7 +34,7 @@ export default memo(function GameCanvas({ course, courseIndex, sessionId, paused
         onWheel={() => renderActivity.wake(500)}
     >
         <GamePauseProvider paused={paused}>
-            <FrameRateLimit fps={45} idleFps={10} course={course} />
+            <FrameRateLimit fps={graphics.fps} idleFps={graphics.idleFps} course={course} />
             <GolfScene
                 key={`${courseIndex}-${sessionId}`}
                 course={course}
@@ -38,7 +42,7 @@ export default memo(function GameCanvas({ course, courseIndex, sessionId, paused
                 paused={paused}
             />
         </GamePauseProvider>
-        {import.meta.env.DEV && <Stats />}
+        {import.meta.env.DEV && <PerformanceMonitor key={`${courseIndex}-${sessionId}`} course={course.id} quality={quality} paused={paused} />}
 
     </Canvas>
   );

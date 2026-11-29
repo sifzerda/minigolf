@@ -5,7 +5,7 @@ import { Physics } from "@react-three/rapier";
 
 import { compileCourse } from "../courses/compileCourse";
 import { PHYSICS } from "../ecs/constants/physics";
-import { getEnvironment } from "../ecs/constants/environments";
+import { resolveEnvironment } from "../environment/environmentConfig.js";
 
 import GolfBall from "../physics/GolfBall";
 import HoleSensor from "../physics/HoleSensor";
@@ -48,16 +48,15 @@ function CourseContent({ course, paused, terrainData }) {
 
   if (!ball || !hole) return null;
 
-  const theme = course.environment ?? "garden";
   const sections = course.sections ?? EMPTY_SECTIONS;
 
   return (
     <>
-      <EnvironmentRenderer theme={theme} />
+      <EnvironmentRenderer course={course} />
 
       <HoleFlag
         position={hole.position}
-        color={getEnvironment(theme).flagColor ?? "#ff4545"}
+        color={resolveEnvironment(course.appearance).flagColor}
       />
 
       <Physics

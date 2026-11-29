@@ -1,3 +1,4 @@
+import { validateTerrainData } from "./validateTerrainData.js";
 import { recordDiagnostic } from "../dev/diagnostics.js";
 import { buildTerrain } from "./TerrainMesh.js";
 import { cacheGeometryData, geometryKey, getCachedGeometryData, snapshotGeometry } from "./GeometryCache.js";
@@ -20,11 +21,11 @@ export function prepareCourseTerrain(course) {
     const promise = requestWorker(
       () => new Worker(new URL("./terrain.worker.js", import.meta.url), { type: "module" }),
       { terrain, sections }
-    ).catch(error => {
+    ).then(validateTerrainData).catch(error => {
       source = "fallback";
       console.warn("Terrain worker unavailable; generating on main thread", error);
       const { geometry } = buildTerrain(terrain, sections);
-      try { return snapshotGeometry(geometry); } finally { geometry.dispose(); }
+      try { return validateTerrainData(snapshotGeometry(geometry)); } finally { geometry.dispose(); }
     }).then(data => {
       cacheGeometryData(key, data);
       if (import.meta.env.DEV) recordDiagnostic("terrain", { course: course.id, source, ms: performance.now() - start, bytes: data.bytes });

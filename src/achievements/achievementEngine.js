@@ -9,19 +9,16 @@ const conditionHandlers = {
       return false;
     }
 
-    const relativeToPar =
-      event.strokes - event.par;
+    const relativeToPar = event.strokes - event.par;
 
     if (
-      condition.maxRelativeToPar !== undefined &&
-      relativeToPar > condition.maxRelativeToPar
+      condition.maxRelativeToPar !== undefined && relativeToPar > condition.maxRelativeToPar
     ) {
       return false;
     }
 
     if (
-      condition.courseId &&
-      event.courseId !== condition.courseId
+      condition.courseId && event.courseId !== condition.courseId
     ) {
       return false;
     }
@@ -41,14 +38,12 @@ export function processAchievementEvent(event) {
       continue;
     }
 
-    const handler =
-      conditionHandlers[achievement.condition.type];
+    const handler = conditionHandlers[achievement.condition.type];
 
     if (!handler) continue;
 
     if (handler(achievement.condition, event)) {
-      const unlocked =
-        store.unlockAchievement(achievement.id);
+      const unlocked = store.unlockAchievement(achievement.id);
 
       if (unlocked) {
         newlyUnlocked.push(achievement);

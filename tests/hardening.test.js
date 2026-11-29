@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validateTerrainData } from '../src/terrain/validateTerrainData.js';
+import { requestWorker } from '../src/terrain/workerRequest.js';
+import { createCourseLoader } from '../src/courses/courseLoader.js';
+const triangle = () => ({attributes:{position:{array:new Float32Array([0,0,0,1,0,0,0,0,1]),itemSize:3}},indices:new Uint16Array([0,1,2]),bytes:42});
+test('valid terrain snapshot accepted',()=>{const data=triangle();assert.equal(validateTerrainData(data),data);});
+test('non-finite vertices rejected',()=>{const data=triangle();data.attributes.position.array[0]=NaN;assert.throws(()=>validateTerrainData(data),/Non-finite/);});
+test('invalid indices and byte count rejected',()=>{const data=triangle();data.indices[2]=3;assert.throws(()=>validateTerrainData(data),/out of range/);data.indices[2]=2;data.bytes=0;assert.throws(()=>validateTerrainData(data),/byte count/);});
+test('malformed worker response rejects and cleans up',async()=>{let terminated=0;const worker={postMessage(){queueMicrotask(()=>this.onmessage({data:null}));},terminate(){terminated++;}};await assert.rejects(requestWorker(()=>worker,{}),/Invalid terrain worker response/);assert.equal(terminated,1);assert.equal(worker.onmessage,null);});
+test('invalid course indices and missing modules reject',async()=>{const load=createCourseLoader([{number:1}],{});for(const index of ['0',-1,0.5,'length']) await assert.rejects(load(index),/Course not found/);await assert.rejects(load(0),/module not found/);});

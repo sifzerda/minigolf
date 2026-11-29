@@ -6,12 +6,13 @@ const cache = new Map();
 const MAX_BYTES = 32 * 1024 * 1024;
 
 let totalBytes = 0;
+let hits = 0, misses = 0, evictions = 0;
 
 export function geometryKey(kind, ...inputs) {
   return `${kind}:${JSON.stringify(inputs)}`;
 }
 
-function snapshot(geometry) {
+export function snapshotGeometry(geometry) {
   const attributes = {};
   let bytes = 0;
 
@@ -40,7 +41,7 @@ function snapshot(geometry) {
   };
 }
 
-function restore(data) {
+export function restoreGeometry(data) {
   const geometry = new THREE.BufferGeometry();
 
   for (const [name, attribute] of Object.entries(data.attributes)) {
@@ -75,18 +76,36 @@ function evictUntilFits(bytes) {
 
     totalBytes -= oldest.bytes;
     cache.delete(oldestKey);
+    if (import.meta.env?.DEV) evictions++;
   }
+}
+
+export function getCachedGeometryData(key) {
+  const hit = cache.get(key);
+  if (import.meta.env?.DEV) { if (hit) hits++; else misses++; }
+  if (hit) { cache.delete(key); cache.set(key, hit); }
+  return hit;
+}
+
+export function cacheGeometryData(key, data) {
+  if (data.bytes > MAX_BYTES) return;
+  const old = cache.get(key);
+  if (old) { totalBytes -= old.bytes; cache.delete(key); }
+  evictUntilFits(data.bytes);
+  cache.set(key, data);
+  totalBytes += data.bytes;
 }
 
 export function cachedGeometry(key, create) {
   const hit = cache.get(key);
+  if (import.meta.env?.DEV) { if (hit) hits++; else misses++; }
 
   if (hit) {
     // Refresh LRU order.
     cache.delete(key);
     cache.set(key, hit);
 
-    return restore(hit);
+    return restoreGeometry(hit);
   }
 
   const geometry = create();
@@ -113,7 +132,7 @@ export function cachedGeometry(key, create) {
     return null;
   }
 
-  const data = snapshot(geometry);
+  const data = snapshotGeometry(geometry);
 
   if (data.bytes <= MAX_BYTES) {
     evictUntilFits(data.bytes);
@@ -129,6 +148,7 @@ export function cachedGeometry(key, create) {
 export function clearGeometryCache() {
   cache.clear();
   totalBytes = 0;
+  hits = misses = evictions = 0;
 }
 
 export function getGeometryCacheStats() {
@@ -136,5 +156,6 @@ export function getGeometryCacheStats() {
     entries: cache.size,
     bytes: totalBytes,
     maxBytes: MAX_BYTES,
+    hits, misses, evictions,
   };
 }

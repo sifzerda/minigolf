@@ -1,22 +1,15 @@
 // src/components/GolfScene.jsx
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Physics } from "@react-three/rapier";
 
-import {
-  ballQuery,
-  holeQuery,
-  obstacleQuery,
-  rampQuery,
-  surfaceQuery,
-} from "../ecs/world";
-
-import { setupGame, clearGame } from "../ecs/setupGame";
+import { compileCourse } from "../courses/compileCourse";
 import { PHYSICS } from "../ecs/constants/physics";
-import { getEnvironment } from "../ecs/constants/environments";
+import { resolveEnvironment } from "../environment/environmentConfig.js";
 
 import GolfBall from "../physics/GolfBall";
 import HoleSensor from "../physics/HoleSensor";
+import { createShotTimeline } from "../ecs/systems/ShotTimeline";
 import BallPhysicsSystem from "../ecs/systems/BallPhysicsSystem";
 
 import CourseGeometryRenderer from "../renderers/CourseGeometryRenderer";
@@ -34,21 +27,13 @@ import { renderActivity } from "../utils/renderActivity";
 const GRAVITY = [0, PHYSICS.gravity, 0];
 const EMPTY_SECTIONS = [];
 
-function CourseContent({ course, paused }) {
+function CourseContent({ course, paused, terrainData }) {
   const ballRef = useRef(null);
   const settledRef = useRef(false);
+  const swingRef = useRef(null);
+  if (!swingRef.current) swingRef.current = createShotTimeline();
 
-  // ECS is initialized before this component mounts.
-  const entities = useMemo(
-    () => ({
-      ball: [...ballQuery][0],
-      hole: [...holeQuery][0],
-      obstacles: [...obstacleQuery],
-      ramps: [...rampQuery],
-      surfaces: [...surfaceQuery],
-    }),
-    [course]
-  );
+  const runtime = compileCourse(course);
 
   useEffect(() => {
     renderActivity.registerBall(ballRef);
@@ -59,20 +44,19 @@ function CourseContent({ course, paused }) {
     };
   }, []);
 
-  const { ball, hole, obstacles, ramps, surfaces } = entities;
+  const { ball, hole, obstacles, surfaces } = runtime;
 
   if (!ball || !hole) return null;
 
-  const theme = course.environment ?? "garden";
   const sections = course.sections ?? EMPTY_SECTIONS;
 
   return (
     <>
-      <EnvironmentRenderer theme={theme} />
+      <EnvironmentRenderer course={course} />
 
       <HoleFlag
         position={hole.position}
-        color={getEnvironment(theme).flagColor ?? "#ff4545"}
+        color={resolveEnvironment(course.appearance).flagColor}
       />
 
       <Physics
@@ -86,6 +70,7 @@ function CourseContent({ course, paused }) {
         {course.terrain && (
           <TerrainRenderer
             terrain={course.terrain}
+            terrainData={terrainData}
             sections={sections}
           />
         )}
@@ -117,7 +102,8 @@ function CourseContent({ course, paused }) {
         <BallPhysicsSystem
           ballRef={ballRef}
           settledRef={settledRef}
-          terrain={course.terrain}
+          runtime={runtime}
+          swingRef={swingRef}
         />
 
         <HoleSensor
@@ -131,6 +117,7 @@ function CourseContent({ course, paused }) {
         />
 
         <GolfClub
+          swingRef={swingRef}
           ballRef={ballRef}
           settledRef={settledRef}
         />
@@ -142,6 +129,7 @@ function CourseContent({ course, paused }) {
       />
 
       <GolfControls
+        swingRef={swingRef}
         ballRef={ballRef}
         settledRef={settledRef}
         startPosition={ball.position}
@@ -151,23 +139,7 @@ function CourseContent({ course, paused }) {
   );
 }
 
-export default function GolfScene({ course, paused = false }) {
-  const [loadedCourse, setLoadedCourse] = useState(null);
-
-  useEffect(() => {
-    if (!course) return;
-
-    setupGame(course);
-    setLoadedCourse(course);
-
-    return () => {
-      clearGame();
-    };
-  }, [course]);
-
-  if (!course || loadedCourse !== course) {
-    return null;
-  }
-
-  return <CourseContent course={course} paused={paused} />;
+export default function GolfScene({ course, paused = false, terrainData }) {
+  if (!course) return null;
+  return <CourseContent key={course.id} course={course} paused={paused} terrainData={terrainData} />;
 }

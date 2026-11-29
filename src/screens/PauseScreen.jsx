@@ -14,6 +14,7 @@ import {
 
 import { courses } from "../courses";
 import useGameStore from "../store/useGameStore";
+import useProgressStore from "../store/useProgressStore";
 
 const secondaryButton =
   "flex w-full items-center justify-center gap-2 rounded-xl border border-[#6e9d7c] bg-[#304c3d] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#40654e]";
@@ -50,7 +51,7 @@ export default function PauseScreen({
   const courseIndex = useGameStore((s) => s.courseIndex);
   const strokes = useGameStore((s) => s.strokes);
   const results = useGameStore((s) => s.results);
-  const bestScores = useGameStore((s) => s.bestScores);
+  const bestScores = useProgressStore((s) => s.bestScores);
 
   const course = courses[courseIndex];
 

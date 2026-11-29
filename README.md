@@ -1,4 +1,4 @@
-# ⛳ Miniplex Mini Golf 
+# ⛳ ECS Mini Golf 
 
 ## Table of Contents
 
@@ -15,7 +15,7 @@
 
 ## Description
 
-A game of mini golf in React.
+A game of mini golf in React, using ECS architecture.
 
 ## Badges
 
@@ -25,7 +25,7 @@ A game of mini golf in React.
 
 ## Visuals
 
-This app has been deployed to Vercel. Visit the site: [Miniplex Mini Golf](https://nx-pool.vercel.app/)
+This app has been deployed to Vercel. Visit the site: [Mini Golf](https://nx-pool.vercel.app/)
 
 ![pic1](...)
 ![pic2](...)
@@ -60,7 +60,7 @@ npm run start
 - [React Three Postprocessing](https://github.com/pmndrs/react-three-postprocessing)
 - [Postprocessing](https://github.com/pmndrs/postprocessing)
 - [React Router](https://reactrouter.com/en/main)
-- [Miniplex](https://github.com/pmndrs/miniplex)
+- ECS Structure
 - [Rapier](https://github.com/dimforge/rapier)
 - [Zustand](https://github.com/pmndrs/zustand)
 - [ESLint](https://eslint.org/)
@@ -96,7 +96,7 @@ This project is incomplete and requires further development. Currently the highs
 
 - [ ] 
 - [ ]
-- [ ]courses, and add selection of 9, 18, 27, or 36 courses
+- [ ] courses, and add selection of 9, 18, 27, or 36 courses
 
 
 
@@ -159,3 +159,14 @@ This project is incomplete and requires further development. Currently the highs
 
 
     - [ ] Change some environments: neon dark/UV, jungle, swamp, industrial/factory, cave, urban, spooky/halloween, christmas, gnome flamingo garden poolside, birthday party, construction yard, ...
+
+
+```bash
+# branch commands
+
+git switch main
+git pull origin main
+git merge refactor/architecture --no-ff
+git push origin main
+
+```

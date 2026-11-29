@@ -1,12 +1,12 @@
 // src/courses/courseTools.js
 
 import { Euler, Quaternion, Vector3 } from "three";
+import { isXZ } from "../utils/coordinates.js";
 
 const ZERO = [0, 0, 0];
 const EPS = 1e-6;
 
 const isNumber = (n) => Number.isFinite(n);
-const isXZ = (p) => Array.isArray(p) && p.length >= 2 && isNumber(p[0]) && isNumber(p[1]);
 const isXYZ = (p) => Array.isArray(p) && p.length >= 3 && isNumber(p[0]) && isNumber(p[1]) && isNumber(p[2]);
 const validSize = (a, indices = [0, 1, 2]) => Array.isArray(a) && indices.every((i) => isNumber(a[i]) && a[i] > 0);
 

@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 import { TOTAL_COURSES } from "../courses";
-import useGameStore from "../store/useGameStore";
+import useProgressStore from "../store/useProgressStore";
 
 export default function MenuScreen({
   onPlay,
@@ -17,7 +17,7 @@ export default function MenuScreen({
   onAchievements,
   onSettings,
 }) {
-  const bestScores = useGameStore((s) => s.bestScores);
+  const bestScores = useProgressStore((s) => s.bestScores);
 
   const completedCount = Object.keys(bestScores).length;
 

@@ -1,17 +1,16 @@
 // src/screens/CoursePreviewScreen.jsx
 
 import { ArrowLeft, Play, Flag } from "lucide-react";
-import { courses } from "../courses";
 import CourseMapRenderer from "../renderers/CourseMapRenderer";
 import useGameStore from "../store/useGameStore";
 import useProgressStore from "../store/useProgressStore";
 
 export default function CoursePreviewScreen({
+  course,
   courseIndex,
   onBack,
   onPlay,
 }) {
-  const course = courses[courseIndex];
 
   const bestScores = useProgressStore(
     (state) => state.bestScores

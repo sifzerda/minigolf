@@ -27,7 +27,7 @@ import { renderActivity } from "../utils/renderActivity";
 const GRAVITY = [0, PHYSICS.gravity, 0];
 const EMPTY_SECTIONS = [];
 
-function CourseContent({ course, paused }) {
+function CourseContent({ course, paused, terrainData }) {
   const ballRef = useRef(null);
   const settledRef = useRef(false);
   const swingRef = useRef(null);
@@ -71,6 +71,7 @@ function CourseContent({ course, paused }) {
         {course.terrain && (
           <TerrainRenderer
             terrain={course.terrain}
+            terrainData={terrainData}
             sections={sections}
           />
         )}
@@ -139,7 +140,7 @@ function CourseContent({ course, paused }) {
   );
 }
 
-export default function GolfScene({ course, paused = false }) {
+export default function GolfScene({ course, paused = false, terrainData }) {
   if (!course) return null;
-  return <CourseContent key={course.id} course={course} paused={paused} />;
+  return <CourseContent key={course.id} course={course} paused={paused} terrainData={terrainData} />;
 }

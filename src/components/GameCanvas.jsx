@@ -6,7 +6,7 @@ import FrameRateLimit from "../renderers/FrameRateLimit";
 import { renderActivity } from "../utils/renderActivity";
 import { GamePauseProvider } from "../context/GamePauseContext";
 
-export default memo(function GameCanvas({ course, courseIndex, sessionId, paused }) {
+export default memo(function GameCanvas({ course, courseIndex, sessionId, paused, terrainData }) {
   return (
     <Canvas
         frameloop="demand"
@@ -34,6 +34,7 @@ export default memo(function GameCanvas({ course, courseIndex, sessionId, paused
             <GolfScene
                 key={`${courseIndex}-${sessionId}`}
                 course={course}
+                terrainData={terrainData}
                 paused={paused}
             />
         </GamePauseProvider>

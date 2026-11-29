@@ -11,7 +11,7 @@ export function geometryKey(kind, ...inputs) {
   return `${kind}:${JSON.stringify(inputs)}`;
 }
 
-function snapshot(geometry) {
+export function snapshotGeometry(geometry) {
   const attributes = {};
   let bytes = 0;
 
@@ -40,7 +40,7 @@ function snapshot(geometry) {
   };
 }
 
-function restore(data) {
+export function restoreGeometry(data) {
   const geometry = new THREE.BufferGeometry();
 
   for (const [name, attribute] of Object.entries(data.attributes)) {
@@ -78,6 +78,21 @@ function evictUntilFits(bytes) {
   }
 }
 
+export function getCachedGeometryData(key) {
+  const hit = cache.get(key);
+  if (hit) { cache.delete(key); cache.set(key, hit); }
+  return hit;
+}
+
+export function cacheGeometryData(key, data) {
+  if (data.bytes > MAX_BYTES) return;
+  const old = cache.get(key);
+  if (old) { totalBytes -= old.bytes; cache.delete(key); }
+  evictUntilFits(data.bytes);
+  cache.set(key, data);
+  totalBytes += data.bytes;
+}
+
 export function cachedGeometry(key, create) {
   const hit = cache.get(key);
 
@@ -86,7 +101,7 @@ export function cachedGeometry(key, create) {
     cache.delete(key);
     cache.set(key, hit);
 
-    return restore(hit);
+    return restoreGeometry(hit);
   }
 
   const geometry = create();
@@ -113,7 +128,7 @@ export function cachedGeometry(key, create) {
     return null;
   }
 
-  const data = snapshot(geometry);
+  const data = snapshotGeometry(geometry);
 
   if (data.bytes <= MAX_BYTES) {
     evictUntilFits(data.bytes);

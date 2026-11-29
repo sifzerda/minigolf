@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import GameCanvas from "./GameCanvas";
 import GameHUD from "./GameHUD";
 
-import { courses } from "../courses";
+import CourseLoadGate from "./CourseLoadGate";
 import useGameStore from "../store/useGameStore";
 
 
@@ -18,7 +18,6 @@ import SettingsScreen from "../screens/SettingsScreen";
 import PauseScreen from "../screens/PauseScreen";
 import AchievementsScreen from "../screens/AchievementsScreen";
 
-const secondaryButton = "flex w-full items-center justify-center gap-2 rounded-lg border border-[#6e9d7c] bg-[#304c3d] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#40654e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#67efb4]";
 
 export default function GolfGame() {
     const [screen, setScreen] = useState("menu");
@@ -34,7 +33,7 @@ export default function GolfGame() {
     const resetGame = useGameStore((s) => s.resetGame);
     const toggleCameraMode = useGameStore((s) => s.toggleCameraMode);
 
-    const course = courses[courseIndex];
+
 
     // Completion screen transitions
     useEffect(() => {
@@ -192,11 +191,12 @@ export default function GolfGame() {
     if (screen === "preview") {
         return (
             <div className={containerClass}>
-                <CoursePreviewScreen
+                <CourseLoadGate index={previewIndex} onBack={handleCourseSelection}>{course => <CoursePreviewScreen
+                    course={course}
                     courseIndex={previewIndex}
                     onBack={handleCourseSelection}
                     onPlay={() => setScreen("play")}
-                />
+                />}</CourseLoadGate>
             </div>
         );
     }
@@ -229,33 +229,12 @@ export default function GolfGame() {
         );
     }
 
-    // Invalid course
-    if (!course) {
-        return (
-            <div className={`${containerClass} flex items-center justify-center p-6`}>
-                <div className="w-full max-w-sm rounded-xl border border-[#476c51] bg-[#1d3025] p-6 text-center">
-                    <h2 className="mb-5 text-xl font-bold text-white">
-                        Course not found
-                    </h2>
-
-                    <button
-                        type="button"
-                        className={secondaryButton}
-                        onClick={handleCourseSelection}
-                    >
-                        Course Selection
-                    </button>
-                </div>
-            </div>
-        );
-    }
-
     // Gameplay
     return (
         <div className={containerClass}>
-
+          <CourseLoadGate index={courseIndex} prepareTerrain onBack={handleSelectFromPause}>{(course, terrainData) => <>
             {!completed && !gameComplete && (
-                <GameCanvas course={course} courseIndex={courseIndex} sessionId={sessionId} paused={paused} />
+                <GameCanvas terrainData={terrainData} course={course} courseIndex={courseIndex} sessionId={sessionId} paused={paused} />
             )}
 
             {
@@ -274,6 +253,7 @@ export default function GolfGame() {
                 )
             }
 
+          </>}</CourseLoadGate>
         </div >
     );
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 
 import useGameStore from "../store/useGameStore";
+import { resetShotTimeline } from "../ecs/systems/ShotTimeline";
 import { resetBall } from "../ecs/systems/ShotSystem";
 import { renderActivity } from "../utils/renderActivity";
 
@@ -13,7 +14,7 @@ const SPIN_STEP = 0.2;
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-export default function GolfControls({ ballRef, settledRef, startPosition, paused = false }) {
+export default function GolfControls({ ballRef, settledRef, startPosition, swingRef, paused = false }) {
   const { gl } = useThree();
   const dragging = useRef(false);
   const charging = useRef(false);
@@ -183,6 +184,7 @@ export default function GolfControls({ ballRef, settledRef, startPosition, pause
 
         KeyR: () => {
           state.clearShotRequest(state.shotRequest?.id);
+          resetShotTimeline(swingRef.current);
           resetBall(ballRef.current, startPosition, settledRef);
         },
       };
@@ -230,7 +232,7 @@ export default function GolfControls({ ballRef, settledRef, startPosition, pause
       window.removeEventListener("blur", onBlur);
       canvas.removeEventListener("contextmenu", onContextMenu);
     };
-  }, [ gl, ballRef, settledRef, startPosition ]);
+  }, [ gl, ballRef, settledRef, startPosition, swingRef ]);
 
   return null;
 }

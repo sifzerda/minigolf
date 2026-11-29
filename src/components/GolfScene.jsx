@@ -9,6 +9,7 @@ import { getEnvironment } from "../ecs/constants/environments";
 
 import GolfBall from "../physics/GolfBall";
 import HoleSensor from "../physics/HoleSensor";
+import { createShotTimeline } from "../ecs/systems/ShotTimeline";
 import BallPhysicsSystem from "../ecs/systems/BallPhysicsSystem";
 
 import CourseGeometryRenderer from "../renderers/CourseGeometryRenderer";
@@ -29,6 +30,8 @@ const EMPTY_SECTIONS = [];
 function CourseContent({ course, paused }) {
   const ballRef = useRef(null);
   const settledRef = useRef(false);
+  const swingRef = useRef(null);
+  if (!swingRef.current) swingRef.current = createShotTimeline();
 
   const runtime = compileCourse(course);
 
@@ -100,6 +103,7 @@ function CourseContent({ course, paused }) {
           ballRef={ballRef}
           settledRef={settledRef}
           runtime={runtime}
+          swingRef={swingRef}
         />
 
         <HoleSensor
@@ -113,6 +117,7 @@ function CourseContent({ course, paused }) {
         />
 
         <GolfClub
+          swingRef={swingRef}
           ballRef={ballRef}
           settledRef={settledRef}
         />
@@ -124,6 +129,7 @@ function CourseContent({ course, paused }) {
       />
 
       <GolfControls
+        swingRef={swingRef}
         ballRef={ballRef}
         settledRef={settledRef}
         startPosition={ball.position}

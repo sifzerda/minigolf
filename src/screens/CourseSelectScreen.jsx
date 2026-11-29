@@ -2,14 +2,14 @@
 
 import { ArrowLeft, Lock, CheckCircle2, Flag } from "lucide-react";
 import { courses, TOTAL_COURSES } from "../courses";
-import useGameStore from "../store/useGameStore";
+import useProgressStore from "../store/useProgressStore";
 
 export default function CourseSelectScreen({
   onPreview,
   onBack,
 }) {
-  const bestScores = useGameStore((state) => state.bestScores);
-  const isCourseUnlocked = useGameStore((state) => state.isCourseUnlocked);
+  const bestScores = useProgressStore((state) => state.bestScores);
+  const isCourseUnlocked = useProgressStore((state) => state.isCourseUnlocked);
 
   const slots = Array.from(
     { length: TOTAL_COURSES },

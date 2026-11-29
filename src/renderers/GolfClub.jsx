@@ -1,7 +1,8 @@
 // Visual-only golf club. Shot timing and impulses belong to BallPhysicsSystem.
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import useGameStore, { CLUB_COLORS } from "../store/useGameStore";
+import useSettingsStore, { CLUB_COLORS } from "../store/useSettingsStore";
+import useGameStore from "../store/useGameStore";
 import { getShotDirection } from "../ecs/systems/ShotSystem";
 import { getSwingOffset } from "../ecs/systems/ShotTimeline";
 import { BALL_RADIUS } from "../ecs/constants/physics";
@@ -20,7 +21,7 @@ export default function GolfClub({ ballRef, settledRef, swingRef }) {
   const root = useRef(null);
   const motion = useRef(null);
   const paused = useGamePaused();
-  const visibleColor = useGameStore((state) => state.clubColor);
+  const visibleColor = useSettingsStore((state) => state.clubColor);
   const color = CLUB_COLORS[visibleColor] ?? CLUB_COLORS.blue;
 
   useFrame(() => {

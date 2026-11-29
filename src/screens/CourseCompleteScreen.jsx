@@ -2,6 +2,7 @@
 
 import { courses } from "../courses";
 import useGameStore from "../store/useGameStore";
+import useProgressStore from "../store/useProgressStore";
 
 const primaryButton = "w-full rounded-lg bg-[#a3ff12] px-5 py-3.5 font-bold text-[#102015] transition-colors hover:bg-[#c4ff65]";
 const secondaryButton = "w-full rounded-lg border border-[#6e9d7c] bg-[#304c3d] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#40654e]";
@@ -31,7 +32,7 @@ export default function CourseCompleteScreen({
   const strokes = useGameStore(
     (state) => state.strokes
   );
-  const bestScores = useGameStore(
+  const bestScores = useProgressStore(
     (state) => state.bestScores
   );
 

@@ -1,11 +1,11 @@
 // src/screens/SettingsScreen.jsx
 
 import { Check, ArrowLeft } from "lucide-react";
-import useGameStore, { CLUB_COLORS } from "../store/useGameStore";
+import useSettingsStore, { CLUB_COLORS } from "../store/useSettingsStore";
 
 export default function SettingsScreen({ onBack }) {
-  const clubColor = useGameStore((s) => s.clubColor);
-  const setClubColor = useGameStore((s) => s.setClubColor);
+  const clubColor = useSettingsStore((s) => s.clubColor);
+  const setClubColor = useSettingsStore((s) => s.setClubColor);
 
   return (
     <div className="flex h-full min-h-screen w-full items-center justify-center overflow-y-auto bg-[#101b16] px-4 py-8 text-white">

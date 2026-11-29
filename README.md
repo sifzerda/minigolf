@@ -159,3 +159,14 @@ This project is incomplete and requires further development. Currently the highs
 
 
     - [ ] Change some environments: neon dark/UV, jungle, swamp, industrial/factory, cave, urban, spooky/halloween, christmas, gnome flamingo garden poolside, birthday party, construction yard, ...
+
+
+```bash
+# branch commands
+
+git switch main
+git pull origin main
+git merge refactor/architecture --no-ff
+git push origin main
+
+```

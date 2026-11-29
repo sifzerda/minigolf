@@ -3,8 +3,9 @@
 export const BALL_RADIUS = 0.25;
 
 export const PHYSICS = {
-  gravity: -9.81,
-  restitution: 0.15,
+gravity: -9.81,
+ballGravityScale: 1.25,
+restitution: 0.00009,
 
   stopSpeed: 0.12,
   stopSpin: 0.5,

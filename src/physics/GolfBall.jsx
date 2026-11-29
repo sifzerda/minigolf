@@ -2,15 +2,8 @@
 
 import { memo } from "react";
 import * as THREE from "three";
-
-import {
-  RigidBody,
-  BallCollider,
-} from "@react-three/rapier";
-
-import {
-  PHYSICS,
-} from "../ecs/constants/physics";
+import { RigidBody, BallCollider } from "@react-three/rapier";
+import { PHYSICS } from "../ecs/constants/physics";
 
 const BALL_GEOMETRY = new THREE.SphereGeometry(1, 24, 16);
 

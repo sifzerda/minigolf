@@ -1,7 +1,7 @@
 // src/store/useGameStore.js
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, createJSONStorage } from "zustand/middleware";
 import { courses } from "../courses";
 
 export const CLUB_COLORS = {
@@ -33,6 +33,26 @@ const initialGame = {
 
 const clamp = (value, min, max) =>
   Math.max(min, Math.min(max, value));
+
+// Retain the existing storage format and skip identical writes from transient state.
+function createProgressStorage() {
+  let lastValue;
+  return {
+    getItem(key) {
+      lastValue = localStorage.getItem(key);
+      return lastValue;
+    },
+    setItem(key, value) {
+      if (value === lastValue) return;
+      localStorage.setItem(key, value);
+      lastValue = value;
+    },
+    removeItem(key) {
+      localStorage.removeItem(key);
+      lastValue = undefined;
+    },
+  };
+}
 
 const useGameStore = create(
   persist(
@@ -299,6 +319,7 @@ const useGameStore = create(
     }),
     {
       name: "mini-golf-progress",
+      storage: createJSONStorage(createProgressStorage),
       partialize: (state) => ({
         bestScores: state.bestScores,
         clubColor: state.clubColor,

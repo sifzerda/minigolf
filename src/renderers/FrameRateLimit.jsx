@@ -1,79 +1,43 @@
-// src/components/FrameRateLimit.jsx
-
-import { useRef } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect } from "react";
+import { useThree } from "@react-three/fiber";
 import { renderActivity } from "../utils/renderActivity";
 import { useGamePaused } from "../context/GamePauseContext";
+import { isAnimatedObstacle } from "./obstacles/obstacleTypes";
 
-const MOVING_TYPES = new Set([
-  "movingBarrier",
-  "movingPlatform",
-  "turnstile",
-  "rotatingGate",
-  "conveyorBelt",
-  "windmill",
-]);
-
-export default function FrameRateLimit({
-  fps = 45,
-  idleFps = 10,
-  course,
-}) {
-  const lastRender = useRef(0);
-  const lastCameraPosition = useRef(null);
-  const lastCameraRotation = useRef(null);
-  const cameraActiveUntil = useRef(0);
-  const paused = useGamePaused();
-  const gl = useThree((state) => state.gl);
-  const scene = useThree((state) => state.scene);
+// Schedule demand frames independently of useFrame; R3F owns rendering.
+export default function FrameRateLimit({ fps = 45, idleFps = 10, course }) {
+  const invalidate = useThree((state) => state.invalidate);
   const camera = useThree((state) => state.camera);
+  const paused = useGamePaused();
+  const animated = course?.obstacles?.some(isAnimatedObstacle) ?? false;
 
-  const hasAnimatedObstacles = course?.obstacles?.some((obstacle) => MOVING_TYPES.has(obstacle.type)) ?? false;
+  useEffect(() => {
+    let frameId;
+    let lastFrame = -Infinity;
+    let cameraActiveUntil = 0;
+    const previousPosition = camera.position.clone();
+    const previousRotation = camera.quaternion.clone();
 
-  useFrame(() => {
-    const now = performance.now();
-
-    const previousPosition = lastCameraPosition.current;
-    const previousRotation = lastCameraRotation.current;
-
-    const cameraChanged =
-      !previousPosition ||
-      !previousRotation ||
-      camera.position.distanceToSquared(previousPosition) >
-      0.000001 ||
-      camera.quaternion.angleTo(previousRotation) > 0.0001;
-
-    if (cameraChanged) {
-      cameraActiveUntil.current = now + 300;
-    }
-
-    if (!previousPosition) {
-      lastCameraPosition.current = camera.position.clone();
-      lastCameraRotation.current = camera.quaternion.clone();
-    } else {
+    function tick(now) {
+      if (camera.position.distanceToSquared(previousPosition) > 0.000001 ||
+          camera.quaternion.angleTo(previousRotation) > 0.0001) {
+        cameraActiveUntil = now + 300;
+      }
       previousPosition.copy(camera.position);
       previousRotation.copy(camera.quaternion);
+      const active = animated || renderActivity.isBallMoving() ||
+        now < cameraActiveUntil || now < renderActivity.activeUntil;
+      const target = Math.max(1, paused ? idleFps : active ? fps : idleFps);
+      const interval = 1000 / target;
+      if (now - lastFrame >= interval) {
+        // Preserve fractional frame intervals on 60/120 Hz displays.
+        lastFrame = Number.isFinite(lastFrame) ? now - ((now - lastFrame) % interval) : now;
+        invalidate();
+      }
+      frameId = requestAnimationFrame(tick);
     }
-
-    const ballMoving = renderActivity.isBallMoving();
-
-    const active =
-      ballMoving ||
-      hasAnimatedObstacles ||
-      now < cameraActiveUntil.current ||
-      now < renderActivity.activeUntil;
-
-    const targetFps = paused ? idleFps : active ? fps : idleFps;
-    const interval = 1000 / targetFps;
-
-    if (now - lastRender.current < interval) {
-      return;
-    }
-
-    lastRender.current = now;
-
-    gl.render(scene, camera);
-  }, 1);
-
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [camera, invalidate, paused, animated, fps, idleFps]);
   return null;
 }

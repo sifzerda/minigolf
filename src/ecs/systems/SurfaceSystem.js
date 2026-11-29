@@ -1,16 +1,9 @@
 // src/ecs/systems/SurfaceSystem.js
 
-import { surfaceQuery, rampQuery } from "../world.js";
 import { getTerrainSurface } from "../../terrain/TerrainRegions.js";
 import { PHYSICS } from "../constants/physics.js";
 
 const EPSILON = 1e-6;
-
-let activeTerrain = null;
-
-export function setActiveTerrain(terrain) {
-  activeTerrain = terrain ?? null;
-}
 
 // Check whether a point lies on a polygon edge.
 function pointOnSegment(x, z, a, b) {
@@ -116,11 +109,11 @@ function resolveRollingSurface(surface) {
   return surface;
 }
 
-export function resolveSurface(position, ground) {
+export function resolveSurface(position, ground, runtime) {
   if (!ground) return "grass";
 
   // Ramps take priority over regular surfaces.
-  for (const ramp of rampQuery) {
+  for (const ramp of (runtime?.ramps ?? [])) {
     if (
       containsRectangle(ramp, position, true)
     ) {
@@ -129,7 +122,7 @@ export function resolveSurface(position, ground) {
   }
 
   // Check normal ground surfaces.
-  for (const entity of surfaceQuery) {
+  for (const entity of (runtime?.surfaces ?? [])) {
     const surface = entity.surface ?? entity.type;
     // Hazards are handled by their own systems.
     // They should not change rolling friction.
@@ -145,8 +138,8 @@ export function resolveSurface(position, ground) {
   }
 
   // Fall back to procedural terrain.
-  if (activeTerrain) {
-    return resolveRollingSurface(getTerrainSurface(position.x, position.z, activeTerrain));
+  if (runtime?.terrain) {
+    return resolveRollingSurface(getTerrainSurface(position.x, position.z, runtime.terrain));
   }
 
   return "grass";

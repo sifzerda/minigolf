@@ -35,7 +35,8 @@ export function updateBallMotion(
   world,
   ball,
   motion,
-  dt = 1 / 60
+  dt = 1 / 60,
+  runtime
 ) {
   if (!world || !ball) return motion;
 
@@ -44,7 +45,8 @@ export function updateBallMotion(
 
     motion.surface = resolveSurface(
       ball.translation(),
-      ground
+      ground,
+      runtime
     );
 
     motion.settleTimer = PHYSICS.settleTime;
@@ -59,7 +61,8 @@ export function updateBallMotion(
 
   const surface = resolveSurface(
     ball.translation(),
-    ground
+    ground,
+    runtime
   );
 
   motion.surface = surface;

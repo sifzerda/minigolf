@@ -19,6 +19,7 @@ export default function BallPhysicsSystem({
   ballRef,
   settledRef,
   activeSurfaceRef,
+  runtime,
 }) {
   const { world } = useRapier();
   const paused = useGamePaused();
@@ -35,7 +36,8 @@ export default function BallPhysicsSystem({
       world,
       ball,
       motion.current,
-      DT
+      DT,
+      runtime
     );
 
     settledRef.current = motion.current.settled;

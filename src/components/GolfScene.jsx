@@ -1,17 +1,9 @@
 // src/components/GolfScene.jsx
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Physics } from "@react-three/rapier";
 
-import {
-  ballQuery,
-  holeQuery,
-  obstacleQuery,
-  rampQuery,
-  surfaceQuery,
-} from "../ecs/world";
-
-import { setupGame, clearGame } from "../ecs/setupGame";
+import { compileCourse } from "../courses/compileCourse";
 import { PHYSICS } from "../ecs/constants/physics";
 import { getEnvironment } from "../ecs/constants/environments";
 
@@ -38,17 +30,7 @@ function CourseContent({ course, paused }) {
   const ballRef = useRef(null);
   const settledRef = useRef(false);
 
-  // ECS is initialized before this component mounts.
-  const entities = useMemo(
-    () => ({
-      ball: [...ballQuery][0],
-      hole: [...holeQuery][0],
-      obstacles: [...obstacleQuery],
-      ramps: [...rampQuery],
-      surfaces: [...surfaceQuery],
-    }),
-    [course]
-  );
+  const runtime = compileCourse(course);
 
   useEffect(() => {
     renderActivity.registerBall(ballRef);
@@ -59,7 +41,7 @@ function CourseContent({ course, paused }) {
     };
   }, []);
 
-  const { ball, hole, obstacles, ramps, surfaces } = entities;
+  const { ball, hole, obstacles, surfaces } = runtime;
 
   if (!ball || !hole) return null;
 
@@ -117,7 +99,7 @@ function CourseContent({ course, paused }) {
         <BallPhysicsSystem
           ballRef={ballRef}
           settledRef={settledRef}
-          terrain={course.terrain}
+          runtime={runtime}
         />
 
         <HoleSensor
@@ -152,22 +134,6 @@ function CourseContent({ course, paused }) {
 }
 
 export default function GolfScene({ course, paused = false }) {
-  const [loadedCourse, setLoadedCourse] = useState(null);
-
-  useEffect(() => {
-    if (!course) return;
-
-    setupGame(course);
-    setLoadedCourse(course);
-
-    return () => {
-      clearGame();
-    };
-  }, [course]);
-
-  if (!course || loadedCourse !== course) {
-    return null;
-  }
-
-  return <CourseContent course={course} paused={paused} />;
+  if (!course) return null;
+  return <CourseContent key={course.id} course={course} paused={paused} />;
 }

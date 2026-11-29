@@ -1,238 +1,205 @@
 // src/courses/course07.js
 
-import { createLayoutCourse } from "./layoutCourse.js";
-import { terrainBrick } from "./terrainBricks.js";
+import { createCourseShape } from "./courseBuilder.js";
+import { terrainBrick, fairwayShape, withGeography } from "./terrainBricks.js";
 
 // ============================================================
-// COURSE 07 — ROLLING FIELDS
+// COURSE 07 — ROLLING HILLS
 // ============================================================
 
 const GRASS_COLOR = "#328b50";
 const WALL_COLOR = "#786b50";
 
 // ============================================================
-// FIELD BOUNDARY
+// S-SHAPED COURSE ROUTE
 // ============================================================
 
-// A wide, open field with softly irregular edges.
-// Approximately 27 units wide and 23 units long.
-
-const FIELD_POINTS = [
-  [-11.5, -11.5],
-  [11.5, -11.5],
-  [13, -9],
-  [13.7, -5],
-  [13.4, 0],
-  [13.7, 5],
-  [12.8, 9.5],
-  [11.6, 11.5],
-  [-11.6, 11.5],
-  [-13, 9],
-  [-13.7, 5],
-  [-13.4, 0],
-  [-13.7, -5],
-  [-13, -9],
+const ROUTE = [
+  [0, 14],
+  [1.8, 11],
+  [4.2, 8],
+  [4.0, 5],
+  [1.5, 2],
+  [-2.5, -1],
+  [-4.2, -4.5],
+  [-3.5, -7.5],
+  [-1.2, -11],
+  [0, -14],
 ];
 
+const FAIRWAY_WIDTH = 5.5;
+
 // ============================================================
-// LARGE ROLLING HILLS
+// HILLS
 // ============================================================
 
 // [x, z, radius, height]
 //
-// These create the broad, sweeping geography
-// of the field rather than two continuous ridges.
+// Positioned along the bends of the S-shaped route.
+// Different radii produce broader and narrower slopes.
 
-const LARGE_HILLS = [
-  [-9,   7.5, 4.1, 0.85],
-  [-4.5, 5.3, 3.2, 0.65],
-  [4.2,  7.2, 3.5, 0.80],
-  [9.7,  5.6, 3.8, 0.90],
+const HILL_DEFINITIONS = [
+  // First bend
+  [1.2, 11.1, 2.4, 0.65],
+  [3.7, 8.2, 2.5, 0.95],
 
-  [-9.5, 1.4, 4.3, 1.10],
-  [-2.0, 2.8, 3.1, 0.75],
-  [5.4,  1.6, 3.8, 1.15],
-  [10.3, -0.3, 3.2, 0.80],
+  // Right-hand curve
+  [3.1, 4.6, 2.4, 0.70],
+  [0.8, 1.2, 2.5, 0.80],
 
-  [-8.5, -5.0, 3.8, 0.95],
-  [-2.8, -3.7, 3.5, 1.00],
-  [3.5,  -4.2, 3.6, 0.90],
-  [9.6,  -5.5, 3.7, 1.10],
+  // Left-hand curve
+  [-2.6, -1.5, 2.7, 1.05],
+  [-4.3, -5.0, 2.8, 0.90],
 
-  [-9.4, -9.0, 2.8, 0.65],
-  [-4.7, -8.4, 3.0, 0.70],
-  [4.2,  -9.0, 3.0, 0.60],
-  [9.0,  -9.0, 3.1, 0.80],
+  // Final bend
+  [-2.3, -8.4, 2.4, 0.75],
+  [-0.8, -11.3, 2.2, 0.50],
 ];
 
 // ============================================================
-// SMALLER HILLS AND MOUNDS
+// VALLEYS
 // ============================================================
-
-// Smaller raised areas add local variation
-// on top of the broad rolling landscape.
-
-const SMALL_HILLS = [
-  [-10.4, 9.5, 1.6, 0.32],
-  [-6.3,  8.4, 2.0, 0.38],
-  [7.2,   9.0, 2.0, 0.45],
-  [11.2,  8.2, 1.4, 0.30],
-
-  [-5.0, 1.0, 1.8, 0.55],
-  [1.0,  4.0, 2.0, 0.40],
-  [8.0,  3.3, 2.0, 0.55],
-
-  [-11.0, -2.0, 1.9, 0.55],
-  [-5.6,  -2.0, 1.7, 0.40],
-  [1.2,   -1.8, 1.8, 0.45],
-  [7.3,   -2.0, 1.8, 0.45],
-
-  [-6.5, -6.4, 2.0, 0.50],
-  [0.2,  -5.5, 1.7, 0.40],
-  [6.0,  -6.6, 1.9, 0.50],
-  [11.2, -8.0, 1.5, 0.32],
-];
-
-// ============================================================
-// LARGE VALLEYS
-// ============================================================
-
-// Broad depressions create natural routes
-// between the surrounding hills.
 
 // [x, z, radius, depth]
+//
+// Valleys sit between hills and across bends,
+// creating natural depressions in the fairway.
 
-const LARGE_VALLEYS = [
-  [-6.0, 6.5, 3.2, 0.40],
-  [0.0,  6.2, 2.7, 0.35],
-  [8.1,  7.2, 2.7, 0.35],
+const VALLEY_DEFINITIONS = [
+  // Starting descent
+  [0.0, 12.0, 1.8, 0.35],
+  [3.2, 9.5, 2.2, 0.45],
 
-  [-11.0, 3.3, 2.8, 0.40],
-  [-4.0,  3.2, 2.6, 0.50],
-  [2.6,   2.5, 2.5, 0.50],
-  [9.3,   2.2, 2.6, 0.40],
+  // First main curve
+  [4.5, 6.1, 2.4, 0.65],
+  [1.1, 2.8, 2.5, 0.60],
 
-  [-7.0, -2.2, 3.0, 0.50],
-  [0.0,  -1.5, 3.1, 0.62],
-  [7.0,  -1.4, 2.7, 0.55],
+  // Middle of the S
+  [-1.0, 0.0, 2.4, 0.55],
+  [-3.2, -3.5, 2.2, 0.65],
 
-  [-10.0, -7.0, 2.7, 0.45],
-  [-3.5,  -6.0, 2.2, 0.38],
-  [3.8,   -6.4, 2.4, 0.52],
-  [10.0,  -8.5, 2.2, 0.40],
+  // Final descent
+  [-3.8, -7.2, 2.3, 0.60],
+  [-0.2, -10.1, 2.0, 0.45],
 ];
 
 // ============================================================
-// SMALL DEPRESSIONS
+// CREATE TERRAIN FEATURES
 // ============================================================
 
-// Smaller hollows create subtle breaks
-// in the slopes of larger hills.
+const hills = HILL_DEFINITIONS.map(
+  ([x, z, radius, height]) =>
+    terrainBrick.hill({
+      position: [x, z],
+      radius,
+      height,
+      blend: "add",
+    })
+);
 
-const SMALL_VALLEYS = [
-  [-10.5, 8.6, 1.2, 0.19],
-  [-2.3,  7.0, 1.2, 0.20],
-  [10.8,  9.1, 1.2, 0.22],
+const valleys = VALLEY_DEFINITIONS.map(
+  ([x, z, radius, depth]) =>
+    terrainBrick.valley({
+      position: [x, z],
+      radius,
+      depth,
+      blend: "add",
+    })
+);
 
-  [-8.5, 4.5, 1.45, 0.28],
-  [0.8,  4.4, 1.3, 0.23],
-  [6.3,  4.1, 1.5, 0.25],
+// ============================================================
+// START AND CUP
+// ============================================================
 
-  [-11.2, -0.8, 1.5, 0.28],
-  [-2.7,  -0.2, 1.5, 0.30],
-  [4.6,   -0.9, 1.5, 0.25],
+// Only flatten small areas directly around
+// the ball and the cup.
+//
+// Do not flatten the entire S-shaped fairway,
+// as this would remove the hills and valleys.
 
-  [-8.2, -4.9, 1.6, 0.29],
-  [2.3,  -3.8, 1.3, 0.22],
-  [9.1,  -4.2, 1.5, 0.29],
+const LEVEL_AREAS = [
+  terrainBrick.fairway({
+    points: [
+      [0, 13.6],
+      [0, 14.2],
+    ],
+    width: 2.0,
+    shoulder: 0.75,
+    flatten: 1,
+    targetHeight: 0,
+  }),
 
-  [-5.9, -9.3, 1.4, 0.24],
-  [6.6,  -9.3, 1.4, 0.23],
+  terrainBrick.fairway({
+    points: [
+      [0, -13.7],
+      [0, -14.3],
+    ],
+    width: 2.0,
+    shoulder: 0.75,
+    flatten: 1,
+    targetHeight: 0,
+  }),
 ];
 
 // ============================================================
-// GENERATE MODULAR TERRAIN FEATURES
+// BASE COURSE
 // ============================================================
 
-// Fixed feature data keeps the geography
-// deterministic across game sessions and previews.
-
-const hills = [
-  ...LARGE_HILLS,
-  ...SMALL_HILLS,
-].map(([x, z, radius, height]) =>
-  terrainBrick.hill({
-    position: [x, z],
-    radius,
-    height,
-    blend: "add",
-  })
-);
-
-const valleys = [
-  ...LARGE_VALLEYS,
-  ...SMALL_VALLEYS,
-].map(([x, z, radius, depth]) =>
-  terrainBrick.valley({
-    position: [x, z],
-    radius,
-    depth,
-    blend: "add",
-  })
-);
-
-// ============================================================
-// COURSE DEFINITION
-// ============================================================
-
-const course07 = createLayoutCourse({
+const baseCourse = {
   id: "course-07",
   number: 7,
-  name: "Rolling Fields",
+  name: "Rolling Hills",
   environment: "garden",
-  par: 3,
+  par: 4,
 
   // ----------------------------------------------------------
   // START AND HOLE
   // ----------------------------------------------------------
 
-  ballStart: [0, 0.25, 9],
+  ballStart: [0, 0.25, 14],
 
   hole: {
-    position: [-0.1, 0, -8.4],
+    position: [0, 0, -14],
     radius: 0.43,
   },
 
   // ----------------------------------------------------------
-  // WIDE FIELD GEOMETRY
+  // S-SHAPED PLAYABLE FLOOR
   // ----------------------------------------------------------
 
-  shape: {
-    type: "rounded",
-    points: FIELD_POINTS,
+  ...createCourseShape(
+    fairwayShape({
+      points: ROUTE,
+      width: FAIRWAY_WIDTH,
+      curved: true,
 
-    tolerance: 0.025,
-    maxSegmentLength: 0.6,
+      // Less detailed boundary sampling
+      // to reduce wall geometry complexity.
+      tolerance: 0.08,
+      maxSegmentLength: 1.0,
 
-    color: GRASS_COLOR,
+      color: GRASS_COLOR,
 
-    wall: {
-      color: WALL_COLOR,
-      height: 0.55,
-      thickness: 0.25,
-      friction: 0.8,
-      restitution: 0.3,
-    },
-  },
+      wall: {
+        color: WALL_COLOR,
+        height: 0.55,
+        thickness: 0.25,
+        friction: 0.8,
+        restitution: 0.3,
+      },
+    })
+  ),
 
   // ----------------------------------------------------------
-  // TERRAIN SETTINGS
+  // TERRAIN
   // ----------------------------------------------------------
 
   terrain: {
-    width: 34,
-    length: 32,
-    resolution: 128,
+    width: 22,
+    length: 38,
+
+    // Reduced from 80.
+    resolution: 56,
 
     baseHeight: 0,
     defaultSurface: "grass",
@@ -240,21 +207,28 @@ const course07 = createLayoutCourse({
   },
 
   // ----------------------------------------------------------
-  // TERRAIN FEATURES
+  // NO PHYSICAL OBSTACLES
   // ----------------------------------------------------------
 
-  geography: {
-    features: [
-      ...hills,
-      ...valleys,
-    ],
-  },
+  obstacles: [],
+  surfaces: [],
+  ramps: [],
+  walls: [],
+};
 
-  // ----------------------------------------------------------
-  // VALIDATION
-  // ----------------------------------------------------------
+// ============================================================
+// APPLY GEOGRAPHY
+// ============================================================
 
-  validate: import.meta.env.DEV,
+const course07 = withGeography(baseCourse, {
+  features: [
+    ...hills,
+    ...valleys,
+
+    // Keep these last so the tee and cup
+    // sit on level ground.
+    ...LEVEL_AREAS,
+  ],
 });
 
 export default course07;
